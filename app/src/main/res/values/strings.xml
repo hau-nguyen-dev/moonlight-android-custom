@@ -303,4 +303,95 @@
     <string name="analogscroll_none">None (both sticks move the mouse)</string>
     <string name="analogscroll_right">Right analog stick</string>
     <string name="analogscroll_left">Left analog stick</string>
+
+    <!-- Custom Keyboard Controls -->
+    <string name="category_custom_controls_settings">Custom Keyboard Controls</string>
+    <string name="title_checkbox_custom_controls_enabled">Enable custom virtual keyboard</string>
+    <string name="summary_checkbox_custom_controls_enabled">Display customizable Pojav-style keyboard buttons, drawers, and WASD sticks during streaming</string>
+    <string name="title_checkbox_custom_controls_floating_menu">Show floating quick-menu button</string>
+    <string name="summary_checkbox_custom_controls_floating_menu">Show a draggable menu pill to edit layout or switch profiles while streaming</string>
+    <string name="title_checkbox_custom_controls_back_menu">Back button opens quick menu</string>
+    <string name="summary_checkbox_custom_controls_back_menu">Open the custom controls quick menu instead of exiting directly when pressing Back</string>
+    <string name="title_manage_custom_controls">Manage Keyboard Profiles &amp; Layout</string>
+    <string name="summary_manage_custom_controls">Create, edit offline, import, or export .json virtual keyboard layouts</string>
+
+    <string name="custom_controls_empty_hint">Empty layout — tap + Button, + Drawer, or + Stick above</string>
+    <string name="custom_controls_add_button">+ Button</string>
+    <string name="custom_controls_add_drawer">+ Drawer</string>
+    <string name="custom_controls_add_joystick">+ Stick</string>
+    <string name="custom_controls_done">Done</string>
+    <string name="custom_controls_saved_toast">Custom layout saved</string>
+
+    <string name="custom_controls_pick_action_title">Select Key, Mouse, or Action</string>
+    <string name="custom_controls_key_picker_hint">Select from list below, or press a physical keyboard key</string>
+    <string name="custom_controls_category_all">All Categories</string>
+    <string name="custom_controls_search_key_hint">Filter keys (e.g. Shift, F1, Space, RMB)</string>
+
+    <string name="custom_controls_edit_item_title">Edit Control</string>
+    <string name="custom_controls_prop_label">Label</string>
+    <string name="custom_controls_prop_anchor">Screen Anchor</string>
+    <string name="custom_controls_prop_width">Width</string>
+    <string name="custom_controls_prop_height">Height</string>
+    <string name="custom_controls_prop_opacity">Opacity</string>
+    <string name="custom_controls_prop_corner_radius">Corner Radius</string>
+    <string name="custom_controls_prop_stroke">Border Thickness</string>
+    <string name="custom_controls_prop_bg_color">Background Color</string>
+    <string name="custom_controls_prop_pressed_color">Pressed / Active Color</string>
+    <string name="custom_controls_prop_stroke_color">Border Color</string>
+    <string name="custom_controls_prop_text_color">Text Color</string>
+    <string name="custom_controls_pick_color">Pick</string>
+    <string name="custom_controls_invalid_color">Invalid hex color (use #AARRGGBB)</string>
+    <string name="custom_controls_prop_toggleable">Toggle mode (tap to hold / tap again to release)</string>
+    <string name="custom_controls_prop_actions">Key / Mouse / Action Combo (max 4)</string>
+    <string name="custom_controls_add_action">+ Add Key / Action</string>
+    <string name="custom_controls_no_actions">No actions assigned</string>
+    <string name="custom_controls_prop_drawer_dir">Expand Direction</string>
+    <string name="custom_controls_prop_auto_collapse">Auto-collapse after tapping a button</string>
+    <string name="custom_controls_manage_children_fmt">Manage Child Buttons (%1$d)</string>
+    <string name="custom_controls_drawer_children_title">Drawer Buttons</string>
+    <string name="custom_controls_drawer_add_child">+ Add Child Button</string>
+    <string name="custom_controls_drawer_empty">No child buttons yet</string>
+    <string name="custom_controls_edit_short">Edit</string>
+    <string name="custom_controls_prop_joystick_preset">Joystick Key Preset</string>
+    <string name="custom_controls_prop_diagonal">Enable 8-way diagonals (e.g. W+D)</string>
+    <string name="custom_controls_prop_deadzone">Deadzone</string>
+    <string name="custom_controls_duplicate">Duplicate</string>
+    <string name="custom_controls_delete">Delete</string>
+    <string name="custom_controls_save">Save</string>
+
+    <string name="custom_controls_quick_menu_title">Custom Controls</string>
+    <string name="custom_controls_menu_hide_overlay">Hide Custom Controls</string>
+    <string name="custom_controls_menu_show_overlay">Show Custom Controls</string>
+    <string name="custom_controls_menu_enter_edit">Edit Layout (Drag &amp; Configure)</string>
+    <string name="custom_controls_menu_exit_edit">Exit Layout Edit Mode</string>
+    <string name="custom_controls_menu_switch_profile">Switch Profile (%1$s)</string>
+    <string name="custom_controls_menu_hide_gamepad">Hide Virtual Gamepad</string>
+    <string name="custom_controls_menu_show_gamepad">Show Virtual Gamepad</string>
+    <string name="custom_controls_menu_toggle_ime">Toggle Android Keyboard (IME)</string>
+    <string name="custom_controls_menu_switch_touch_mouse">Switch to Direct Touch Mouse</string>
+    <string name="custom_controls_menu_switch_trackpad">Switch to Trackpad Mode</string>
+    <string name="custom_controls_menu_exit_stream">Disconnect &amp; Exit Stream</string>
+    <string name="custom_controls_menu_resume">Resume</string>
+    <string name="custom_controls_switch_profile_title">Select Active Profile</string>
+
+    <string name="custom_controls_manager_title">Custom Keyboard Profiles</string>
+    <string name="custom_controls_manager_subtitle">Tap a profile to activate, edit layout offline, rename, or share as JSON</string>
+    <string name="custom_controls_new_profile">+ New Empty Profile</string>
+    <string name="custom_controls_import_json">Import .json</string>
+    <string name="custom_controls_profile_item_count">%1$d top-level controls</string>
+    <string name="custom_controls_action_set_active">Set as Active Profile</string>
+    <string name="custom_controls_action_edit_offline">Edit Layout (Offline Preview)</string>
+    <string name="custom_controls_action_rename">Rename</string>
+    <string name="custom_controls_action_duplicate">Duplicate</string>
+    <string name="custom_controls_action_export_json">Export .json</string>
+    <string name="custom_controls_action_delete">Delete</string>
+    <string name="custom_controls_profile_name_hint">Profile name (e.g. FPS, MMO)</string>
+    <string name="custom_controls_delete_confirm">Delete profile \"%1$s\"?</string>
+    <string name="custom_controls_offline_preview_fmt">Offline Preview: %1$s (Tap Done to finish)</string>
+    <string name="custom_controls_import_success">Imported profile: %1$s</string>
+    <string name="custom_controls_import_failed">Import failed: %1$s</string>
+    <string name="custom_controls_export_success">Profile exported to JSON</string>
+    <string name="custom_controls_export_failed">Export failed: %1$s</string>
+    <string name="custom_controls_mode_trackpad">Trackpad mouse mode</string>
+    <string name="custom_controls_mode_direct_touch">Direct touch mouse mode</string>
 </resources>

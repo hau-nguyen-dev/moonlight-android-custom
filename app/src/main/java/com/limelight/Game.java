@@ -7,6 +7,10 @@ import com.limelight.binding.input.ControllerHandler;
 import com.limelight.binding.input.KeyboardTranslator;
 import com.limelight.binding.input.capture.InputCaptureManager;
 import com.limelight.binding.input.capture.InputCaptureProvider;
+import com.limelight.binding.input.custom_controls.input.CustomControlInputSink;
+import com.limelight.binding.input.custom_controls.model.ControlAction;
+import com.limelight.binding.input.custom_controls.ui.InStreamQuickMenuDialog;
+import com.limelight.binding.input.custom_controls.view.CustomControlOverlay;
 import com.limelight.binding.input.touch.AbsoluteTouchContext;
 import com.limelight.binding.input.touch.RelativeTouchContext;
 import com.limelight.binding.input.driver.UsbDriverService;
@@ -112,6 +116,8 @@ public class Game extends Activity implements SurfaceHolder.Callback,
     private ControllerHandler controllerHandler;
     private KeyboardTranslator keyboardTranslator;
     private VirtualController virtualController;
+    private boolean virtualControllerHiddenByMenu = false;
+    private CustomControlOverlay customControlOverlay;
 
     private PreferenceConfiguration prefConfig;
     private SharedPreferences tombstonePrefs;
@@ -513,6 +519,10 @@ public class Game extends Activity implements SurfaceHolder.Callback,
             virtualController.show();
         }
 
+        if (prefConfig.customControlsEnabled) {
+            initCustomControlOverlay();
+        }
+
         if (prefConfig.usbDriver) {
             // Start the USB driver
             bindService(new Intent(this, UsbDriverService.class),
@@ -585,6 +595,9 @@ public class Game extends Activity implements SurfaceHolder.Callback,
             // Refresh layout of OSC for possible new screen size
             virtualController.refreshLayout();
         }
+        if (customControlOverlay != null) {
+            customControlOverlay.repositionAllViews();
+        }
 
         // Hide on-screen overlays in PiP mode
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -593,6 +606,9 @@ public class Game extends Activity implements SurfaceHolder.Callback,
 
                 if (virtualController != null) {
                     virtualController.hide();
+                }
+                if (customControlOverlay != null) {
+                    customControlOverlay.hideForPip();
                 }
 
                 performanceOverlayView.setVisibility(View.GONE);
@@ -609,8 +625,11 @@ public class Game extends Activity implements SurfaceHolder.Callback,
 
                 // Restore overlays to previous state when leaving PiP
 
-                if (virtualController != null) {
+                if (virtualController != null && !virtualControllerHiddenByMenu) {
                     virtualController.show();
+                }
+                if (customControlOverlay != null) {
+                    customControlOverlay.restoreFromPip();
                 }
 
                 if (prefConfig.enablePerfOverlay) {
@@ -749,6 +768,12 @@ public class Game extends Activity implements SurfaceHolder.Callback,
         // With Android native pointer capture, capture is lost when focus is lost,
         // so it must be requested again when focus is regained.
         inputCaptureProvider.onWindowFocusChanged(hasFocus);
+
+        if (!hasFocus && customControlOverlay != null) {
+            customControlOverlay.releaseAllInputs();
+        } else if (hasFocus && connected) {
+            hideSystemUi(50);
+        }
     }
 
     private boolean isRefreshRateEqualMatch(float refreshRate) {
@@ -1043,6 +1068,10 @@ public class Game extends Activity implements SurfaceHolder.Callback,
             InputManager inputManager = (InputManager) getSystemService(Context.INPUT_SERVICE);
             inputManager.unregisterInputDeviceListener(keyboardTranslator);
         }
+        if (customControlOverlay != null) {
+            customControlOverlay.destroy();
+            customControlOverlay = null;
+        }
 
         if (lowLatencyWifiLock != null) {
             lowLatencyWifiLock.release();
@@ -1062,6 +1091,9 @@ public class Game extends Activity implements SurfaceHolder.Callback,
 
     @Override
     protected void onPause() {
+        if (customControlOverlay != null) {
+            customControlOverlay.releaseAllInputs();
+        }
         if (isFinishing()) {
             // Stop any further input device notifications before we lose focus (and pointer capture)
             if (controllerHandler != null) {
@@ -1084,6 +1116,9 @@ public class Game extends Activity implements SurfaceHolder.Callback,
 
         if (virtualController != null) {
             virtualController.hide();
+        }
+        if (customControlOverlay != null) {
+            customControlOverlay.releaseAllInputs();
         }
 
         if (conn != null) {
@@ -1317,6 +1352,19 @@ public class Game extends Activity implements SurfaceHolder.Callback,
 
     private byte getModifierState() {
         return (byte) modifierFlags;
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (customControlOverlay != null && customControlOverlay.isEditMode()) {
+            customControlOverlay.setEditMode(false);
+            return;
+        }
+        if (prefConfig.customControlsEnabled && prefConfig.customControlsBackMenu && customControlOverlay != null) {
+            openCustomControlsQuickMenu();
+            return;
+        }
+        super.onBackPressed();
     }
 
     @Override
@@ -1993,10 +2041,11 @@ public class Game extends Activity implements SurfaceHolder.Callback,
             // This case is for fingers
             else
             {
-                if (virtualController != null &&
+                if ((virtualController != null &&
                         (virtualController.getControllerMode() == VirtualController.ControllerMode.MoveButtons ||
-                         virtualController.getControllerMode() == VirtualController.ControllerMode.ResizeButtons)) {
-                    // Ignore presses when the virtual controller is being configured
+                         virtualController.getControllerMode() == VirtualController.ControllerMode.ResizeButtons))
+                        || (customControlOverlay != null && customControlOverlay.isEditMode())) {
+                    // Ignore presses when the virtual controller or custom controls are being configured
                     return true;
                 }
 
@@ -2575,6 +2624,149 @@ public class Game extends Activity implements SurfaceHolder.Callback,
                 stopConnection();
             }
         }
+    }
+
+    private void initCustomControlOverlay() {
+        customControlOverlay = new CustomControlOverlay(this, (FrameLayout) streamView.getParent(),
+                new CustomControlInputSink() {
+                    @Override
+                    public short translateKeyCode(int androidKeyCode) {
+                        return keyboardTranslator != null ? keyboardTranslator.translate(androidKeyCode, -1) : 0;
+                    }
+
+                    @Override
+                    public boolean hasNormalizedMapping(int androidKeyCode) {
+                        return keyboardTranslator != null && keyboardTranslator.hasNormalizedMapping(androidKeyCode, -1);
+                    }
+
+                    @Override
+                    public byte getExternalModifierState() {
+                        return getModifierState();
+                    }
+
+                    @Override
+                    public void sendKeyEvent(short keyMap, byte keyDirection, byte modifier, byte flags) {
+                        if (conn != null && connected) {
+                            conn.sendKeyboardInput(keyMap, keyDirection, modifier, flags);
+                        }
+                    }
+
+                    @Override
+                    public void sendMouseButton(byte button, boolean down) {
+                        if (conn != null && connected) {
+                            if (down) {
+                                conn.sendMouseButtonDown(button);
+                            } else {
+                                conn.sendMouseButtonUp(button);
+                            }
+                        }
+                    }
+
+                    @Override
+                    public void sendMouseScroll(byte scrollAmount) {
+                        if (conn != null && connected) {
+                            conn.sendMouseScroll(scrollAmount);
+                        }
+                    }
+
+                    @Override
+                    public void performSystemAction(ControlAction.SystemAction action) {
+                        if (action == ControlAction.SystemAction.TOGGLE_IME) {
+                            toggleKeyboard();
+                        } else if (action == ControlAction.SystemAction.TOGGLE_MOUSE_MODE) {
+                            toggleTouchMouseMode();
+                        } else if (action == ControlAction.SystemAction.TOGGLE_OVERLAY && customControlOverlay != null) {
+                            customControlOverlay.toggleOverlayVisible();
+                        } else if (action == ControlAction.SystemAction.OPEN_QUICK_MENU) {
+                            openCustomControlsQuickMenu();
+                        }
+                    }
+                });
+        customControlOverlay.setShowFloatingMenu(prefConfig.customControlsFloatingMenu);
+        customControlOverlay.setHostCallback(new CustomControlOverlay.OverlayHostCallback() {
+            @Override
+            public void onQuickMenuRequested() {
+                openCustomControlsQuickMenu();
+            }
+
+            @Override
+            public void onEditModeChanged(boolean editMode) {
+                if (!editMode && connected) {
+                    hideSystemUi(50);
+                }
+            }
+        });
+    }
+
+    private void openCustomControlsQuickMenu() {
+        if (customControlOverlay == null) {
+            return;
+        }
+        customControlOverlay.releaseAllInputs();
+        InStreamQuickMenuDialog.show(this, customControlOverlay, new InStreamQuickMenuDialog.StreamMenuCallbacks() {
+            @Override
+            public boolean hasVirtualGamepad() {
+                return virtualController != null;
+            }
+
+            @Override
+            public boolean isVirtualGamepadVisible() {
+                return virtualController != null && !virtualControllerHiddenByMenu;
+            }
+
+            @Override
+            public void setVirtualGamepadVisible(boolean visible) {
+                if (virtualController != null) {
+                    virtualControllerHiddenByMenu = !visible;
+                    if (visible) {
+                        virtualController.show();
+                    } else {
+                        virtualController.hide();
+                    }
+                }
+            }
+
+            @Override
+            public void toggleImeKeyboard() {
+                toggleKeyboard();
+            }
+
+            @Override
+            public boolean isTrackpadMode() {
+                return prefConfig.touchscreenTrackpad;
+            }
+
+            @Override
+            public void toggleMouseMode() {
+                toggleTouchMouseMode();
+            }
+
+            @Override
+            public void exitStream() {
+                finish();
+            }
+        });
+    }
+
+    private void toggleTouchMouseMode() {
+        for (TouchContext tc : touchContextMap) {
+            if (tc != null) {
+                tc.cancelTouch();
+            }
+        }
+        prefConfig.touchscreenTrackpad = !prefConfig.touchscreenTrackpad;
+        for (int i = 0; i < touchContextMap.length; i++) {
+            if (!prefConfig.touchscreenTrackpad) {
+                touchContextMap[i] = new AbsoluteTouchContext(conn, i, streamView);
+            } else {
+                touchContextMap[i] = new RelativeTouchContext(conn, i,
+                        REFERENCE_HORIZ_RES, REFERENCE_VERT_RES,
+                        streamView, prefConfig);
+            }
+        }
+        displayTransientMessage(getString(prefConfig.touchscreenTrackpad
+                ? R.string.custom_controls_mode_trackpad
+                : R.string.custom_controls_mode_direct_touch));
     }
 
     @Override

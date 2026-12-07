@@ -30,6 +30,7 @@ import android.view.WindowInsets;
 import com.limelight.LimeLog;
 import com.limelight.PcView;
 import com.limelight.R;
+import com.limelight.binding.input.custom_controls.ui.CustomControlsManagerActivity;
 import com.limelight.binding.video.MediaCodecHelper;
 import com.limelight.utils.Dialog;
 import com.limelight.utils.UiHelper;
@@ -282,6 +283,23 @@ public class StreamSettings extends Activity {
                 PreferenceCategory category =
                         (PreferenceCategory) findPreference("category_onscreen_controls");
                 screen.removePreference(category);
+                PreferenceCategory customCategory =
+                        (PreferenceCategory) findPreference("category_custom_controls");
+                if (customCategory != null) {
+                    screen.removePreference(customCategory);
+                }
+            }
+            else {
+                Preference manageCustomControlsPref = findPreference("pref_manage_custom_controls");
+                if (manageCustomControlsPref != null) {
+                    manageCustomControlsPref.setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {
+                        @Override
+                        public boolean onPreferenceClick(Preference preference) {
+                            startActivity(new Intent(getActivity(), CustomControlsManagerActivity.class));
+                            return true;
+                        }
+                    });
+                }
             }
 
             // Hide remote desktop mouse mode on pre-Oreo (which doesn't have pointer capture)

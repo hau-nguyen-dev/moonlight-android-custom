@@ -68,6 +68,9 @@ public class PreferenceConfiguration {
     private static final String GAMEPAD_TOUCHPAD_AS_MOUSE_PREF_STRING = "checkbox_gamepad_touchpad_as_mouse";
     private static final String GAMEPAD_MOTION_SENSORS_PREF_STRING = "checkbox_gamepad_motion_sensors";
     private static final String GAMEPAD_MOTION_FALLBACK_PREF_STRING = "checkbox_gamepad_motion_fallback";
+    private static final String CUSTOM_CONTROLS_ENABLED_PREF_STRING = "checkbox_custom_controls_enabled";
+    private static final String CUSTOM_CONTROLS_FLOATING_MENU_PREF_STRING = "checkbox_custom_controls_floating_menu";
+    private static final String CUSTOM_CONTROLS_BACK_MENU_PREF_STRING = "checkbox_custom_controls_back_menu";
 
     static final String DEFAULT_RESOLUTION = "1280x720";
     static final String DEFAULT_FPS = "60";
@@ -108,6 +111,9 @@ public class PreferenceConfiguration {
     private static final boolean DEFAULT_GAMEPAD_TOUCHPAD_AS_MOUSE = false;
     private static final boolean DEFAULT_GAMEPAD_MOTION_SENSORS = true;
     private static final boolean DEFAULT_GAMEPAD_MOTION_FALLBACK = false;
+    private static final boolean DEFAULT_CUSTOM_CONTROLS_ENABLED = false;
+    private static final boolean DEFAULT_CUSTOM_CONTROLS_FLOATING_MENU = true;
+    private static final boolean DEFAULT_CUSTOM_CONTROLS_BACK_MENU = false;
 
     public static final int FRAME_PACING_MIN_LATENCY = 0;
     public static final int FRAME_PACING_BALANCED = 1;
@@ -155,6 +161,9 @@ public class PreferenceConfiguration {
     public boolean gamepadMotionSensors;
     public boolean gamepadTouchpadAsMouse;
     public boolean gamepadMotionSensorsFallbackToDevice;
+    public boolean customControlsEnabled;
+    public boolean customControlsFloatingMenu;
+    public boolean customControlsBackMenu;
 
     public static boolean isNativeResolution(int width, int height) {
         // It's not a native resolution if it matches an existing resolution option
@@ -601,6 +610,9 @@ public class PreferenceConfiguration {
         config.gamepadTouchpadAsMouse = prefs.getBoolean(GAMEPAD_TOUCHPAD_AS_MOUSE_PREF_STRING, DEFAULT_GAMEPAD_TOUCHPAD_AS_MOUSE);
         config.gamepadMotionSensors = prefs.getBoolean(GAMEPAD_MOTION_SENSORS_PREF_STRING, DEFAULT_GAMEPAD_MOTION_SENSORS);
         config.gamepadMotionSensorsFallbackToDevice = prefs.getBoolean(GAMEPAD_MOTION_FALLBACK_PREF_STRING, DEFAULT_GAMEPAD_MOTION_FALLBACK);
+        config.customControlsEnabled = prefs.getBoolean(CUSTOM_CONTROLS_ENABLED_PREF_STRING, DEFAULT_CUSTOM_CONTROLS_ENABLED);
+        config.customControlsFloatingMenu = prefs.getBoolean(CUSTOM_CONTROLS_FLOATING_MENU_PREF_STRING, DEFAULT_CUSTOM_CONTROLS_FLOATING_MENU);
+        config.customControlsBackMenu = prefs.getBoolean(CUSTOM_CONTROLS_BACK_MENU_PREF_STRING, DEFAULT_CUSTOM_CONTROLS_BACK_MENU);
 
         return config;
     }

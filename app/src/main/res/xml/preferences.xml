@@ -193,6 +193,30 @@
             />
 
     </PreferenceCategory>
+    <PreferenceCategory android:title="@string/category_custom_controls_settings"
+        android:key="category_custom_controls">
+        <CheckBoxPreference
+            android:key="checkbox_custom_controls_enabled"
+            android:title="@string/title_checkbox_custom_controls_enabled"
+            android:summary="@string/summary_checkbox_custom_controls_enabled"
+            android:defaultValue="false" />
+        <CheckBoxPreference
+            android:key="checkbox_custom_controls_floating_menu"
+            android:dependency="checkbox_custom_controls_enabled"
+            android:title="@string/title_checkbox_custom_controls_floating_menu"
+            android:summary="@string/summary_checkbox_custom_controls_floating_menu"
+            android:defaultValue="true" />
+        <CheckBoxPreference
+            android:key="checkbox_custom_controls_back_menu"
+            android:dependency="checkbox_custom_controls_enabled"
+            android:title="@string/title_checkbox_custom_controls_back_menu"
+            android:summary="@string/summary_checkbox_custom_controls_back_menu"
+            android:defaultValue="false" />
+        <Preference
+            android:key="pref_manage_custom_controls"
+            android:title="@string/title_manage_custom_controls"
+            android:summary="@string/summary_manage_custom_controls" />
+    </PreferenceCategory>
     <PreferenceCategory android:title="@string/category_host_settings">
         <CheckBoxPreference
             android:key="checkbox_enable_sops"
